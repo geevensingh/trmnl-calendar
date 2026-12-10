@@ -1,5 +1,6 @@
 {% assign agenda_contract_compatible = false %}
 {% assign day_names = "primary,secondary" | split: "," %}
+{% assign online_meeting_placeholder = "microsoft teams meeting" %}
 {% if schema_version == 3 %}
   {% assign agenda_contract_compatible = true %}
   {% for day_name in day_names %}
@@ -128,8 +129,28 @@
                     {% elsif occurrence_emphasis == "upcoming" %}
                       <span class="label agenda-status">UPCOMING</span>
                     {% endif %}
-                    {% if occurrence.location and occurrence.location != empty %}
-                      <span class="label agenda-location" hidden>{{ occurrence.location | escape }}</span>
+                    {% assign occurrence_location = occurrence.location %}
+                    {% if occurrence_location and occurrence_location != empty %}
+                      {% assign kept_location = "" %}
+                      {% assign placeholder_removed = false %}
+                      {% assign location_segments = occurrence_location | split: ";" %}
+                      {% for segment in location_segments %}
+                        {% assign segment_text = segment | strip %}
+                        {% assign segment_key = segment_text | downcase %}
+                        {% if segment_key == online_meeting_placeholder %}
+                          {% assign placeholder_removed = true %}
+                        {% elsif segment_text != empty %}
+                          {% if kept_location == "" %}
+                            {% assign kept_location = segment_text %}
+                          {% else %}
+                            {% assign kept_location = kept_location | append: "; " | append: segment_text %}
+                          {% endif %}
+                        {% endif %}
+                      {% endfor %}
+                      {% if placeholder_removed %}{% assign occurrence_location = kept_location %}{% endif %}
+                    {% endif %}
+                    {% if occurrence_location and occurrence_location != empty %}
+                      <span class="label agenda-location" hidden>{{ occurrence_location | escape }}</span>
                     {% endif %}
                   </td>
                 </tr>

@@ -21,6 +21,14 @@ _Avoid_: Displayed event (when referring to every qualifying event)
 An eligible event whose details are visible on the device.
 _Avoid_: Eligible event (when referring only to visible details)
 
+**Event location**:
+Text from a calendar event that names where it takes place, shown as optional detail on a displayed event. Online-meeting placeholders are not part of it.
+_Avoid_: Venue, room
+
+**Online-meeting placeholder**:
+Location text that names only the meeting platform rather than a place, such as "Microsoft Teams Meeting".
+_Avoid_: Teams location
+
 **Exclusion rule**:
 A configurable condition that identifies calendar events to omit from the agenda.
 _Avoid_: Hide rule

@@ -179,6 +179,55 @@ public sealed class DisplayTests
     }
 
     [Fact]
+    public void Online_meeting_placeholders_are_dropped_from_displayed_locations_but_other_text_is_kept()
+    {
+        var cases = new (string Location, string? Displayed)[]
+        {
+            ("Microsoft Teams Meeting", null),
+            ("microsoft TEAMS meeting", null),
+            ("  Microsoft Teams Meeting  ", null),
+            ("Microsoft Teams Meeting; Microsoft Teams Meeting", null),
+            ("Conf Room 4/1234; Microsoft Teams Meeting", "Conf Room 4/1234"),
+            ("Microsoft Teams Meeting; Conf Room 4/1234", "Conf Room 4/1234"),
+            ("Room A; Microsoft Teams Meeting; Room B", "Room A; Room B"),
+            ("Microsoft Teams Meeting Room 5", "Microsoft Teams Meeting Room 5"),
+            ("Teams Meeting", "Teams Meeting"),
+            ("Studio A;Studio B", "Studio A;Studio B"),
+            ("Studio <b> & North; Microsoft Teams Meeting", "Studio &lt;b&gt; &amp; North")
+        };
+        var data = CurrentAgenda();
+        var prototype = data["primary"]!["occurrences"]![0]!;
+        var occurrences = new JsonArray();
+        for (var index = 0; index < cases.Length; index++)
+        {
+            var occurrence = prototype.DeepClone();
+            occurrence["id"] = $"location-case-{index}";
+            occurrence["location"] = cases[index].Location;
+            occurrences.Add(occurrence);
+        }
+        data["primary"]!["eligible_total"] = cases.Length;
+        data["primary"]!["occurrences"] = occurrences;
+        var markup = Render("full", data);
+
+        for (var index = 0; index < cases.Length; index++)
+        {
+            var rowStart = markup.IndexOf($"data-agenda-id=\"location-case-{index}\"", StringComparison.Ordinal);
+            Assert.True(rowStart >= 0, $"Case {index} was not rendered.");
+            var row = markup[rowStart..markup.IndexOf("</tr>", rowStart, StringComparison.Ordinal)];
+            const string locationOpening = "agenda-location\" hidden>";
+            var locationStart = row.IndexOf(locationOpening, StringComparison.Ordinal);
+            if (cases[index].Displayed is null)
+            {
+                Assert.True(locationStart < 0, $"'{cases[index].Location}' should not render a location.");
+                continue;
+            }
+            Assert.True(locationStart >= 0, $"'{cases[index].Location}' should render a location.");
+            locationStart += locationOpening.Length;
+            Assert.Equal(cases[index].Displayed, row[locationStart..row.IndexOf("</span>", locationStart, StringComparison.Ordinal)]);
+        }
+    }
+
+    [Fact]
     public async Task Calendar_text_is_readable_text_not_executable_markup()
     {
         var data = CurrentAgenda();

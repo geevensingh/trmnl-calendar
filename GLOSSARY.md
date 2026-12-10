@@ -26,7 +26,7 @@ Text from a calendar event that names where it takes place, shown as optional de
 _Avoid_: Venue, room
 
 **Online-meeting placeholder**:
-Location text that names only the meeting platform rather than a place, currently "Microsoft Teams Meeting". It is omitted from display but kept in the agenda data.
+Location text that names only the meeting platform rather than a place, such as "Microsoft Teams Meeting".
 _Avoid_: Teams location
 
 **Exclusion rule**:
